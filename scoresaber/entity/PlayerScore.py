@@ -1,6 +1,6 @@
 # load modules
 from dataclasses import dataclass
-from typing import Union
+from typing import Optional
 
 from . import LeaderboardInfo, Score
 
@@ -9,8 +9,8 @@ from . import LeaderboardInfo, Score
 @dataclass(frozen=True)
 class PlayerScore:
 
-    score: Union[Score.Score, None]
-    leaderboard:  Union[LeaderboardInfo.LeaderboardInfo, None]
+    score: Optional[Score.Score]
+    leaderboard:  Optional[LeaderboardInfo.LeaderboardInfo]
 
 
 # definition function
@@ -25,9 +25,6 @@ def gen(response):
 
 
 def gen_list(response):
-
-    if response is not None:
-        if len(response) == 0:
-            return []
-        else:
-            return [gen(v) for v in response]
+    if response is None:
+        return []
+    return [gen(v) for v in response]

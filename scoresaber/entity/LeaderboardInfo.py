@@ -1,6 +1,6 @@
 # load modules
 from dataclasses import dataclass
-from typing import List, Union
+from typing import List, Optional
 
 from . import Difficulty, Score
 
@@ -15,7 +15,7 @@ class LeaderboardInfo:
     songSubName: str
     songAuthorName: str
     levelAuthorName: str
-    difficulty: Union[Difficulty.Difficulty, None]
+    difficulty: Optional[Difficulty.Difficulty]
     maxScore: float
     createdDate: str
     rankedDate: str
@@ -30,8 +30,8 @@ class LeaderboardInfo:
     plays: float
     dailyPlays: float
     coverImage: str
-    playerScore: Union[Score.Score, None]
-    difficulties: Union[List[Difficulty.Difficulty], List, None]
+    playerScore: Optional[Score.Score]
+    difficulties: Optional[List[Difficulty.Difficulty]]
 
 
 # definition function
@@ -67,20 +67,8 @@ def gen(response):
 
 
 def gen_list(response):
-
-    if response is not None:
-        if len(response) == 0:
-            return []
-        else:
-            return [gen(v) for v in response]
-
     if response is None:
         return None
-    else:
-        if type(response) is list:
-            if len(response) == 0:
-                return []
-            else:
-                return [gen(v) for v in response]
-        elif type(response) is dict:
-            return [gen(response)]
+    if isinstance(response, dict):
+        return [gen(response)]
+    return [gen(v) for v in response] if response else []

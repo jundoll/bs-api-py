@@ -29,9 +29,6 @@ def gen(response):
         return instance
 
 def gen_list(response):
-
-    if response is not None:
-        if len(response) == 0:
-            return []
-        else:
-            return [gen(v) for v in response]
+    if response is None:
+        return []
+    return [gen(v) for v in response]

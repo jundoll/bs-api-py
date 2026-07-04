@@ -4,13 +4,16 @@ import os
 
 from requests_api import request
 
-from ..entity import (Difficulty, LeaderboardInfo, LeaderboardInfoCollection,
-                      ScoreCollection)
+from ..entity import (Difficulty, DifficultyV2, LeaderboardInfo,
+                      LeaderboardInfoCollection, LeaderboardInfoCollectionV2,
+                      LeaderboardInfoV2, ScoreCollection, ScoreCollectionV2)
+from typing import List
+from .utils import build_query
 
 # const
 SERVER = 'https://scoresaber.com'
 if 'USER_AGENT' in os.environ.keys():
-    USER_AGENT = os.environ['USER_AGENT'].encode()
+    USER_AGENT = os.environ['USER_AGENT']
 else:
     USER_AGENT = ''
 
@@ -41,59 +44,50 @@ async def get_leaderboards(
     page: int = 0,
     # (default true)
     withMetadata: bool = False
-):
+) -> LeaderboardInfoCollection:
     """
     GET /api/leaderboards
     """
 
     # prepare query
-    query_list = []
-    if search:
-        query_list.append(f'search={search}')
-    if verified:
-        query_list.append('verified=true')
-    if ranked:
-        query_list.append('ranked=true')
-    if qualified:
-        query_list.append('qualified=true')
-    if loved:
-        query_list.append('loved=true')
-    if minStar >= 0:
-        query_list.append(f'minStar={minStar}')
-    if maxStar >= 0:
-        query_list.append(f'maxStar={maxStar}')
-    if (category >= 0) & (category <= 4):
-        query_list.append(f'category={category}')
-    if (sort >= 0) & (sort <= 1):
-        query_list.append(f'sort={sort}')
-    if unique:
-        query_list.append('unique=true')
-    if page > 0:
-        query_list.append(f'page={page}')
-    if withMetadata:
-        query_list.append(f'withMetadata=true')
-    if len(query_list) > 0:
-        query = f'?{"&".join(query_list)}'
-    else:
-        query = ''
+    query = build_query(
+        search=search if search else None,
+        verified='true' if verified else None,
+        ranked='true' if ranked else None,
+        qualified='true' if qualified else None,
+        loved='true' if loved else None,
+        minStar=minStar if minStar >= 0 else None,
+        maxStar=maxStar if maxStar >= 0 else None,
+        category=category if (category >= 0) & (category <= 4) else None,
+        sort=sort if (sort >= 0) & (sort <= 1) else None,
+        unique='true' if unique else None,
+        page=page if page > 0 else None,
+        withMetadata='true' if withMetadata else None
+    )
 
     # request
     request_url = f'{SERVER}/api/leaderboards{query}'
-    response_dict = await request.get(request_url, user_agent=USER_AGENT)
+    try:
+        response_dict = await request.get(request_url, user_agent=USER_AGENT)
+    except Exception as e:
+        raise RuntimeError(f"Failed to fetch {request_url}: {e}") from e
     return LeaderboardInfoCollection.gen(response_dict)
 
 
 async def get_leaderboard_info_by_id(
     # ScoreSaber leaderboardId
     leaderboardId: float
-):
+) -> LeaderboardInfo:
     """
     GET /api/leaderboard/by-id/{leaderboardId}/info
     """
 
     # request
     request_url = f'{SERVER}/api/leaderboard/by-id/{leaderboardId}/info'
-    response_dict = await request.get(request_url, user_agent=USER_AGENT)
+    try:
+        response_dict = await request.get(request_url, user_agent=USER_AGENT)
+    except Exception as e:
+        raise RuntimeError(f"Failed to fetch {request_url}: {e}") from e
     return LeaderboardInfo.gen(response_dict)
 
 
@@ -104,7 +98,7 @@ async def get_leaderboard_info_by_hash(
     difficulty: int = 1,
     # (e.g SoloStandard)
     gameMode: str = ''
-):
+) -> LeaderboardInfo:
     """
     GET /api/leaderboard/by-hash/{hash}/info
     """
@@ -122,7 +116,10 @@ async def get_leaderboard_info_by_hash(
 
     # request
     request_url = f'{SERVER}/api/leaderboard/by-hash/{hash}/info{query}'
-    response_dict = await request.get(request_url, user_agent=USER_AGENT)
+    try:
+        response_dict = await request.get(request_url, user_agent=USER_AGENT)
+    except Exception as e:
+        raise RuntimeError(f"Failed to fetch {request_url}: {e}") from e
     return LeaderboardInfo.gen(response_dict)
 
 
@@ -130,36 +127,32 @@ async def get_leaderboard_scores_by_id(
     # ScoreSaber leaderboardId
     leaderboardId: float,
     # Filter by ISO 3166-1 alpha-2 code (comma delimitered)
-    contries: str = '',
+    countries: str = '',
     #
     search: str = '',
     #
     page: int = 0,
     # (default true)
     withMetadata: bool = False
-):
+) -> ScoreCollection:
     """
     GET /api/leaderboard/by-id/{leaderboardId}/scores
     """
 
     # prepare query
-    query_list = []
-    if contries:
-        query_list.append(f'contries={contries}')
-    if search:
-        query_list.append(f'search={search}')
-    if page > 0:
-        query_list.append(f'page={page}')
-    if withMetadata:
-        query_list.append(f'withMetadata=true')
-    if len(query_list) > 0:
-        query = f'?{"&".join(query_list)}'
-    else:
-        query = ''
+    query = build_query(
+        countries=countries if countries else None,
+        search=search if search else None,
+        page=page if page > 0 else None,
+        withMetadata='true' if withMetadata else None
+    )
 
     # request
     request_url = f'{SERVER}/api/leaderboard/by-id/{leaderboardId}/scores{query}'
-    response_dict = await request.get(request_url, user_agent=USER_AGENT)
+    try:
+        response_dict = await request.get(request_url, user_agent=USER_AGENT)
+    except Exception as e:
+        raise RuntimeError(f"Failed to fetch {request_url}: {e}") from e
     return ScoreCollection.gen(response_dict)
 
 
@@ -169,7 +162,7 @@ async def get_leaderboard_scores_by_hash(
     # (1 = Easy, 3 = Normal, 5 = Hard, 7 = Expert, 9 = Expert+)
     difficulty: int = 1,
     # Filter by ISO 3166-1 alpha-2 code (comma delimitered)
-    contries: str = '',
+    countries: str = '',
     #
     search: str = '',
     #
@@ -178,45 +171,161 @@ async def get_leaderboard_scores_by_hash(
     gameMode: str = '',
     # (default true)
     withMetadata: bool = False
-):
+) -> ScoreCollection:
     """
     GET /api/leaderboard/by-hash/{hash}/scores
     """
 
     # prepare query
-    query_list = []
-    if (difficulty > 0) and (difficulty <= 9):
-        query_list.append(f'difficulty={difficulty}')
-    if contries:
-        query_list.append(f'contries={contries}')
-    if search:
-        query_list.append(f'search={search}')
-    if page > 0:
-        query_list.append(f'page={page}')
-    if gameMode:
-        query_list.append(f'gameMode={gameMode}')
-    if withMetadata:
-        query_list.append(f'withMetadata=true')
-    if len(query_list) > 0:
-        query = f'?{"&".join(query_list)}'
-    else:
-        query = ''
+    query = build_query(
+        difficulty=difficulty if (difficulty > 0) and (difficulty <= 9) else None,
+        countries=countries if countries else None,
+        search=search if search else None,
+        page=page if page > 0 else None,
+        gameMode=gameMode if gameMode else None,
+        withMetadata='true' if withMetadata else None
+    )
 
     # request
     request_url = f'{SERVER}/api/leaderboard/by-hash/{hash}/scores{query}'
-    response_dict = await request.get(request_url, user_agent=USER_AGENT)
+    try:
+        response_dict = await request.get(request_url, user_agent=USER_AGENT)
+    except Exception as e:
+        raise RuntimeError(f"Failed to fetch {request_url}: {e}") from e
     return ScoreCollection.gen(response_dict)
 
 
 async def get_leaderboard_difficulties_by_hash(
     # Map hash
     hash: str
-):
+) -> List[Difficulty.Difficulty]:
     """
     GET /api/leaderboard/get-difficulties/{hash}
     """
 
     # request
     request_url = f'{SERVER}/api/leaderboard/get-difficulties/{hash}'
-    response_dict = request.get(request_url, user_agent=USER_AGENT)
+    try:
+        response_dict = await request.get(request_url, user_agent=USER_AGENT)
+    except Exception as e:
+        raise RuntimeError(f"Failed to fetch {request_url}: {e}") from e
     return Difficulty.gen_list(response_dict)
+
+
+async def get_leaderboards_v2(
+    #
+    search: str = '',
+    # Filter by verified
+    verified: bool = False,
+    # Filter by ranked
+    ranked: bool = False,
+    # Filter by qualified
+    qualified: bool = False,
+    # Filter by loved
+    loved: bool = False,
+    # Filter by minimum star value
+    minStar: float = -1,
+    # Filter by maxiumum star value
+    maxStar: float = -1,
+    # Which category to sort by (0 = rankedDate, 1 = totalScores, 2 = stars, 3 = author)
+    category: int = -1,
+    # Which direction to sort (0 = descending, 1 = ascending)
+    sort: int = -1,
+    #
+    page: int = 0,
+    # (default true)
+    withMetadata: bool = False
+) -> LeaderboardInfoCollectionV2:
+    """
+    GET /api/v2/leaderboards
+    """
+
+    # prepare query
+    query = build_query(
+        search=search if search else None,
+        verified='true' if verified else None,
+        ranked='true' if ranked else None,
+        qualified='true' if qualified else None,
+        loved='true' if loved else None,
+        minStar=minStar if minStar >= 0 else None,
+        maxStar=maxStar if maxStar >= 0 else None,
+        category=category if (category >= 0) & (category <= 3) else None,
+        sort=sort if (sort >= 0) & (sort <= 1) else None,
+        page=page if page > 0 else None,
+        withMetadata='true' if withMetadata else None
+    )
+
+    # request
+    request_url = f'{SERVER}/api/v2/leaderboards{query}'
+    try:
+        response_dict = await request.get(request_url, user_agent=USER_AGENT)
+    except Exception as e:
+        raise RuntimeError(f"Failed to fetch {request_url}: {e}") from e
+    return LeaderboardInfoCollectionV2.gen(response_dict)
+
+
+async def get_leaderboard_info_by_id_v2(
+    # ScoreSaber leaderboardId
+    leaderboardId: float
+) -> LeaderboardInfoV2:
+    """
+    GET /api/v2/leaderboards/{leaderboardId}
+    """
+
+    # request
+    request_url = f'{SERVER}/api/v2/leaderboards/{leaderboardId}'
+    try:
+        response_dict = await request.get(request_url, user_agent=USER_AGENT)
+    except Exception as e:
+        raise RuntimeError(f"Failed to fetch {request_url}: {e}") from e
+    return LeaderboardInfoV2.gen(response_dict)
+
+
+async def get_leaderboard_scores_by_id_v2(
+    # ScoreSaber leaderboardId
+    leaderboardId: float,
+    #
+    search: str = '',
+    #
+    page: int = 0,
+    # The amount of scores to return
+    limit: int = 0,
+    # (default true)
+    withMetadata: bool = False
+) -> ScoreCollectionV2:
+    """
+    GET /api/v2/leaderboards/{leaderboardId}/scores
+    """
+
+    # prepare query
+    query = build_query(
+        search=search if search else None,
+        page=page if page > 0 else None,
+        limit=limit if limit > 0 else None,
+        withMetadata='true' if withMetadata else None
+    )
+
+    # request
+    request_url = f'{SERVER}/api/v2/leaderboards/{leaderboardId}/scores{query}'
+    try:
+        response_dict = await request.get(request_url, user_agent=USER_AGENT)
+    except Exception as e:
+        raise RuntimeError(f"Failed to fetch {request_url}: {e}") from e
+    return ScoreCollectionV2.gen(response_dict)
+
+
+async def get_leaderboard_difficulties_by_hash_v2(
+    # Map hash
+    hash: str
+) -> List[DifficultyV2.DifficultyV2]:
+    """
+    GET /api/v2/leaderboards/hash/{hash}
+    """
+
+    # request
+    request_url = f'{SERVER}/api/v2/leaderboards/hash/{hash}'
+    try:
+        response_dict = await request.get(request_url, user_agent=USER_AGENT)
+    except Exception as e:
+        raise RuntimeError(f"Failed to fetch {request_url}: {e}") from e
+    return DifficultyV2.gen_list(response_dict)

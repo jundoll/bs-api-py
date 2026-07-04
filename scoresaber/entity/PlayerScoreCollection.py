@@ -1,6 +1,6 @@
 # load modules
 from dataclasses import dataclass
-from typing import List, Union
+from typing import List, Optional
 
 from . import Metadata, PlayerScore
 
@@ -9,8 +9,8 @@ from . import Metadata, PlayerScore
 @dataclass(frozen=True)
 class PlayerScoreCollection:
 
-    playerScores: Union[List[PlayerScore.PlayerScore], List, None]
-    metadata:  Union[Metadata.Metadata, None]
+    playerScores: Optional[List[PlayerScore.PlayerScore]]
+    metadata:  Optional[Metadata.Metadata]
 
 
 # definition function
@@ -25,9 +25,6 @@ def gen(response):
 
 
 def gen_list(response):
-
-    if response is not None:
-        if len(response) == 0:
-            return []
-        else:
-            return [gen(v) for v in response]
+    if response is None:
+        return []
+    return [gen(v) for v in response]
