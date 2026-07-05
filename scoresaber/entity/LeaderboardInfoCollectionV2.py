@@ -4,29 +4,28 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import List, Union
 
-from . import LeaderboardInfoV2, MetadataV2
+from .LeaderboardInfoV2 import LeaderboardInfoV2
+from .MetadataV2 import MetadataV2
 
 
 # definition class
 @dataclass(frozen=True)
 class LeaderboardInfoCollectionV2:
 
-    data: Union[List[LeaderboardInfoV2.LeaderboardInfoV2], List, None]
-    metadata: Union[MetadataV2.MetadataV2, None]
+    data: Union[List[LeaderboardInfoV2], List, None]
+    metadata: Union[MetadataV2, None]
 
+    @staticmethod
+    def gen(response):
+        if response is not None:
+            instance = LeaderboardInfoCollectionV2(
+                data=LeaderboardInfoV2.gen_list(response.get('data')),
+                metadata=MetadataV2.gen(response.get('metadata'))
+            )
+            return instance
 
-# definition function
-def gen(response):
-
-    if response is not None:
-        instance = LeaderboardInfoCollectionV2(
-            data=LeaderboardInfoV2.gen_list(response.get('data')),
-            metadata=MetadataV2.gen(response.get('metadata'))
-        )
-        return instance
-
-
-def gen_list(response):
-    if response is None:
-        return []
-    return [gen(v) for v in response]
+    @staticmethod
+    def gen_list(response):
+        if response is None:
+            return []
+        return [LeaderboardInfoCollectionV2.gen(v) for v in response]

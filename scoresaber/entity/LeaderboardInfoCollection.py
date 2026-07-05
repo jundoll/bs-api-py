@@ -14,20 +14,18 @@ class LeaderboardInfoCollection:
     leaderboards: Union[List[LeaderboardInfo.LeaderboardInfo], List, None]
     metadata:  Union[Metadata.Metadata, None]
 
+    @staticmethod
+    def gen(response):
+        if response is not None:
+            instance = LeaderboardInfoCollection(
+                leaderboards=LeaderboardInfo.gen_list(
+                    response.get('leaderboards')),
+                metadata=Metadata.gen(response.get('metadata'))
+            )
+            return instance
 
-# definition function
-def gen(response):
-
-    if response is not None:
-        instance = LeaderboardInfoCollection(
-            leaderboards=LeaderboardInfo.gen_list(
-                response.get('leaderboards')),
-            metadata=Metadata.gen(response.get('metadata'))
-        )
-        return instance
-
-
-def gen_list(response):
-    if response is None:
-        return []
-    return [gen(v) for v in response]
+    @staticmethod
+    def gen_list(response):
+        if response is None:
+            return []
+        return [LeaderboardInfoCollection.gen(v) for v in response]

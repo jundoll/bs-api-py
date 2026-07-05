@@ -4,7 +4,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import List, Optional
 
-from . import PlayerV2, Device
+from .PlayerV2 import PlayerV2
+from .Device import Device
 
 
 # definition class
@@ -30,41 +31,39 @@ class ScoreV2:
     playOutcome: str
     playOutcomeTime: Optional[str]
     createdAt: str
-    player: Optional[PlayerV2.PlayerV2]
-    device: Optional[Device.Device]
+    player: Optional[PlayerV2]
+    device: Optional[Device]
 
+    @staticmethod
+    def gen(response):
+        if response is not None:
+            instance = ScoreV2(
+                id=response.get('id'),
+                rank=response.get('rank'),
+                unmodifiedScore=response.get('unmodifiedScore'),
+                modifiedScore=response.get('modifiedScore'),
+                accuracy=response.get('accuracy'),
+                pp=response.get('pp'),
+                weight=response.get('weight'),
+                mods=response.get('mods'),
+                badCuts=response.get('badCuts'),
+                missedNotes=response.get('missedNotes'),
+                maxCombo=response.get('maxCombo'),
+                fullCombo=response.get('fullCombo'),
+                hasReplay=response.get('hasReplay'),
+                personalBest=response.get('personalBest'),
+                legacyHmdId=response.get('legacyHmdId'),
+                version=response.get('version'),
+                playOutcome=response.get('playOutcome'),
+                playOutcomeTime=response.get('playOutcomeTime'),
+                createdAt=response.get('createdAt'),
+                player=PlayerV2.gen(response.get('player')),
+                device=Device.gen(response.get('device'))
+            )
+            return instance
 
-# definition function
-def gen(response):
-
-    if response is not None:
-        instance = ScoreV2(
-            id=response.get('id'),
-            rank=response.get('rank'),
-            unmodifiedScore=response.get('unmodifiedScore'),
-            modifiedScore=response.get('modifiedScore'),
-            accuracy=response.get('accuracy'),
-            pp=response.get('pp'),
-            weight=response.get('weight'),
-            mods=response.get('mods'),
-            badCuts=response.get('badCuts'),
-            missedNotes=response.get('missedNotes'),
-            maxCombo=response.get('maxCombo'),
-            fullCombo=response.get('fullCombo'),
-            hasReplay=response.get('hasReplay'),
-            personalBest=response.get('personalBest'),
-            legacyHmdId=response.get('legacyHmdId'),
-            version=response.get('version'),
-            playOutcome=response.get('playOutcome'),
-            playOutcomeTime=response.get('playOutcomeTime'),
-            createdAt=response.get('createdAt'),
-            player=PlayerV2.gen(response.get('player')),
-            device=Device.gen(response.get('device'))
-        )
-        return instance
-
-
-def gen_list(response):
-    if response is None:
-        return []
-    return [gen(v) for v in response]
+    @staticmethod
+    def gen_list(response):
+        if response is None:
+            return []
+        return [ScoreV2.gen(v) for v in response]

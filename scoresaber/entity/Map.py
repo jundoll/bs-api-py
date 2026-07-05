@@ -19,26 +19,25 @@ class Map:
     verified: bool
 
 
-# definition function
-def gen(response):
+    @staticmethod
+    def gen(response):
+        if response is not None:
+            instance = Map(
+                id=response.get('id'),
+                hash=response.get('hash'),
+                bsid=response.get('bsid'),
+                songName=response.get('songName'),
+                songSubName=response.get('songSubName'),
+                songAuthorName=response.get('songAuthorName'),
+                levelAuthorName=response.get('levelAuthorName'),
+                bpm=response.get('bpm'),
+                coverUrl=response.get('coverUrl'),
+                verified=response.get('verified')
+            )
+            return instance
 
-    if response is not None:
-        instance = Map(
-            id=response.get('id'),
-            hash=response.get('hash'),
-            bsid=response.get('bsid'),
-            songName=response.get('songName'),
-            songSubName=response.get('songSubName'),
-            songAuthorName=response.get('songAuthorName'),
-            levelAuthorName=response.get('levelAuthorName'),
-            bpm=response.get('bpm'),
-            coverUrl=response.get('coverUrl'),
-            verified=response.get('verified')
-        )
-        return instance
-
-
-def gen_list(response):
-    if response is None:
-        return []
-    return [gen(v) for v in response]
+    @staticmethod
+    def gen_list(response):
+        if response is None:
+            return []
+        return [Map.gen(v) for v in response]
