@@ -15,7 +15,6 @@ class LeaderboardInfoV2:
     map: Optional[Map.Map]
     difficulty: Optional[DifficultyV2.DifficultyV2]
     maxScore: float
-    legacyMaxScore: Optional[float]
     totalScores: float
     dailyScores: float
     createdAt: str
@@ -31,7 +30,6 @@ def gen(response):
             map=Map.gen(response.get('map')),
             difficulty=DifficultyV2.gen(response.get('difficulty')),
             maxScore=response.get('maxScore'),
-            legacyMaxScore=response.get('legacyMaxScore'),
             totalScores=response.get('totalScores'),
             dailyScores=response.get('dailyScores'),
             createdAt=response.get('createdAt'),

@@ -11,7 +11,6 @@ class Realm:
     realmName: str
     leaderboardStatus: str
     positiveModifiers: bool
-    modifierValues: str
     stars: float
     rankedAt: Optional[str]
     qualifiedAt: Optional[str]
@@ -27,7 +26,6 @@ def gen(response):
             realmName=response.get('realmName'),
             leaderboardStatus=response.get('leaderboardStatus'),
             positiveModifiers=response.get('positiveModifiers'),
-            modifierValues=response.get('modifierValues'),
             stars=response.get('stars'),
             rankedAt=response.get('rankedAt'),
             qualifiedAt=response.get('qualifiedAt'),
