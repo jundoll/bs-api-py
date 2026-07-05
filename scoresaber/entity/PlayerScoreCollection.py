@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # load modules
 from dataclasses import dataclass
 from typing import List, Optional

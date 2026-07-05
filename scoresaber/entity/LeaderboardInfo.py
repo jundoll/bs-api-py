@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # load modules
 from dataclasses import dataclass
 from typing import List, Optional
@@ -15,7 +17,7 @@ class LeaderboardInfo:
     songSubName: str
     songAuthorName: str
     levelAuthorName: str
-    difficulty: Optional[Difficulty.Difficulty]
+    difficulty: Optional[Difficulty]
     maxScore: float
     createdDate: str
     rankedDate: str
@@ -30,8 +32,8 @@ class LeaderboardInfo:
     plays: float
     dailyPlays: float
     coverImage: str
-    playerScore: Optional[Score.Score]
-    difficulties: Optional[List[Difficulty.Difficulty]]
+    playerScore: Optional[Score]
+    difficulties: Optional[List[Difficulty]]
 
 
 # definition function
