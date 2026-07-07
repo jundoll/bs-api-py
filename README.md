@@ -22,8 +22,8 @@ import asyncio
 import BSAPI.scoresaber as scoresaber
 import asyncio
 
-# get a result of request 'https://scoresaber.com/api/players'
-player_list = asyncio.run(scoresaber.get_players())
+# get a result of request 'https://scoresaber.com/api/v2/players'
+player_list = asyncio.run(scoresaber.get_players_v2())
 ```
 
 #### beatleader

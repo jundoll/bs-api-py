@@ -2,7 +2,6 @@ from __future__ import annotations
 
 # load modules
 from dataclasses import dataclass
-from typing import List, Union
 
 from .LeaderboardInfoV2 import LeaderboardInfoV2
 from .MetadataV2 import MetadataV2
@@ -11,21 +10,21 @@ from .MetadataV2 import MetadataV2
 # definition class
 @dataclass(frozen=True)
 class LeaderboardInfoCollectionV2:
+    """ScoreSaber v2のリーダーボード情報コレクションを表すエンティティクラス。"""
+    data: list[LeaderboardInfoV2 | None] | None
+    metadata: MetadataV2 | None
 
-    data: Union[List[LeaderboardInfoV2], List, None]
-    metadata: Union[MetadataV2, None]
-
-    @staticmethod
-    def gen(response):
+    @classmethod
+    def gen(cls, response: dict | None) -> LeaderboardInfoCollectionV2 | None:
         if response is not None:
-            instance = LeaderboardInfoCollectionV2(
+            instance = cls(
                 data=LeaderboardInfoV2.gen_list(response.get('data')),
                 metadata=MetadataV2.gen(response.get('metadata'))
             )
             return instance
 
-    @staticmethod
-    def gen_list(response):
+    @classmethod
+    def gen_list(cls, response: dict | list | None) -> list[LeaderboardInfoCollectionV2 | None]:
         if response is None:
             return []
-        return [LeaderboardInfoCollectionV2.gen(v) for v in response]
+        return [cls.gen(v) for v in response]

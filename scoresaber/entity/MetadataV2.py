@@ -1,22 +1,23 @@
+from __future__ import annotations
+
 # load modules
 from dataclasses import dataclass
-from typing import Optional
 
 
 # definition class
 @dataclass(frozen=True)
 class MetadataV2:
+    """ScoreSaber v2のメタデータ情報を表すエンティティクラス。"""
+    page: float | None
+    itemsPerPage: float | None
+    totalItems: float | None
+    totalPages: float | None
 
-    page: Optional[float]
-    itemsPerPage: Optional[float]
-    totalItems: Optional[float]
-    totalPages: Optional[float]
 
-
-    @staticmethod
-    def gen(response):
+    @classmethod
+    def gen(cls, response: dict | None) -> MetadataV2 | None:
         if response is not None:
-            instance = MetadataV2(
+            instance = cls(
                 page=response.get('page'),
                 itemsPerPage=response.get('itemsPerPage'),
                 totalItems=response.get('totalItems'),
@@ -24,8 +25,8 @@ class MetadataV2:
             )
             return instance
 
-    @staticmethod
-    def gen_list(response):
+    @classmethod
+    def gen_list(cls, response: dict | list | None) -> list[MetadataV2 | None]:
         if response is None:
             return []
-        return [MetadataV2.gen(v) for v in response]
+        return [cls.gen(v) for v in response]

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 # load modules
 from dataclasses import dataclass
-from typing import List, Optional
 
 from .PlayerV2 import PlayerV2
 from .Device import Device
@@ -11,33 +10,33 @@ from .Device import Device
 # definition class
 @dataclass(frozen=True)
 class ScoreV2:
+    """ScoreSaber v2のスコア情報を表すエンティティクラス。"""
+    id: float | None
+    rank: float | None
+    unmodifiedScore: float | None
+    modifiedScore: float | None
+    accuracy: float | None
+    pp: float | None
+    weight: float | None
+    mods: list[str] | None
+    badCuts: float | None
+    missedNotes: float | None
+    maxCombo: float | None
+    fullCombo: bool | None
+    hasReplay: bool | None
+    personalBest: bool | None
+    legacyHmdId: float | None
+    version: str | None
+    playOutcome: str | None
+    playOutcomeTime: str | None
+    createdAt: str | None
+    player: PlayerV2 | None
+    device: Device | None
 
-    id: float
-    rank: float
-    unmodifiedScore: float
-    modifiedScore: float
-    accuracy: float
-    pp: float
-    weight: float
-    mods: Optional[List[str]]
-    badCuts: float
-    missedNotes: float
-    maxCombo: float
-    fullCombo: bool
-    hasReplay: bool
-    personalBest: bool
-    legacyHmdId: Optional[float]
-    version: Optional[str]
-    playOutcome: str
-    playOutcomeTime: Optional[str]
-    createdAt: str
-    player: Optional[PlayerV2]
-    device: Optional[Device]
-
-    @staticmethod
-    def gen(response):
+    @classmethod
+    def gen(cls, response: dict | None) -> ScoreV2 | None:
         if response is not None:
-            instance = ScoreV2(
+            instance = cls(
                 id=response.get('id'),
                 rank=response.get('rank'),
                 unmodifiedScore=response.get('unmodifiedScore'),
@@ -62,8 +61,8 @@ class ScoreV2:
             )
             return instance
 
-    @staticmethod
-    def gen_list(response):
+    @classmethod
+    def gen_list(cls, response: dict | list | None) -> list[ScoreV2 | None]:
         if response is None:
             return []
-        return [ScoreV2.gen(v) for v in response]
+        return [cls.gen(v) for v in response]

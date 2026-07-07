@@ -1,25 +1,26 @@
+from __future__ import annotations
+
 # load modules
 from dataclasses import dataclass
-from typing import Optional
 
 
 # definition class
 @dataclass(frozen=True)
 class Realm:
+    """ScoreSaberのレルム情報を表すエンティティクラス。"""
+    realmId: float | None
+    realmName: str | None
+    leaderboardStatus: str | None
+    positiveModifiers: bool | None
+    stars: float | None
+    rankedAt: str | None
+    qualifiedAt: str | None
+    lovedAt: str | None
 
-    realmId: float
-    realmName: str
-    leaderboardStatus: str
-    positiveModifiers: bool
-    stars: float
-    rankedAt: Optional[str]
-    qualifiedAt: Optional[str]
-    lovedAt: Optional[str]
-
-    @staticmethod
-    def gen(response):
+    @classmethod
+    def gen(cls, response: dict | None) -> Realm | None:
         if response is not None:
-            instance = Realm(
+            instance = cls(
                 realmId=response.get('realmId'),
                 realmName=response.get('realmName'),
                 leaderboardStatus=response.get('leaderboardStatus'),
@@ -31,8 +32,8 @@ class Realm:
             )
             return instance
 
-    @staticmethod
-    def gen_list(response):
+    @classmethod
+    def gen_list(cls, response: dict | list | None) -> list[Realm | None]:
         if response is None:
             return []
-        return [Realm.gen(v) for v in response]
+        return [cls.gen(v) for v in response]

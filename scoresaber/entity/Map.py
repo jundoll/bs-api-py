@@ -1,28 +1,28 @@
+from __future__ import annotations
+
 # load modules
 from dataclasses import dataclass
-from typing import Optional
 
 
 # definition class
 @dataclass(frozen=True)
 class Map:
+    """ScoreSaberのマップ情報を表すエンティティクラス。"""
+    id: float | None
+    hash: str | None
+    bsid: str | None
+    songName: str | None
+    songSubName: str | None
+    songAuthorName: str | None
+    levelAuthorName: str | None
+    bpm: float | None
+    coverUrl: str | None
+    verified: bool | None
 
-    id: float
-    hash: str
-    bsid: Optional[str]
-    songName: str
-    songSubName: str
-    songAuthorName: str
-    levelAuthorName: str
-    bpm: float
-    coverUrl: str
-    verified: bool
-
-
-    @staticmethod
-    def gen(response):
+    @classmethod
+    def gen(cls, response: dict | None) -> Map | None:
         if response is not None:
-            instance = Map(
+            instance = cls(
                 id=response.get('id'),
                 hash=response.get('hash'),
                 bsid=response.get('bsid'),
@@ -36,8 +36,8 @@ class Map:
             )
             return instance
 
-    @staticmethod
-    def gen_list(response):
+    @classmethod
+    def gen_list(cls, response: dict | list | None) -> list[Map | None]:
         if response is None:
             return []
-        return [Map.gen(v) for v in response]
+        return [cls.gen(v) for v in response]
