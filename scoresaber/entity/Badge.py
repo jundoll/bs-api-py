@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # load modules
 from dataclasses import dataclass
 
@@ -5,26 +7,23 @@ from dataclasses import dataclass
 # definition class
 @dataclass(frozen=True)
 class Badge:
+    """ScoreSaberのバッジ情報を表すエンティティクラス。"""
+    id: float | None
+    image: str | None
+    description: str | None
 
-    description: str
-    image: str
+    @classmethod
+    def gen(cls, response: dict | None) -> Badge | None:
+        if response is not None:
+            instance = cls(
+                id=response.get('id'),
+                image=response.get('image'),
+                description=response.get('description')
+            )
+            return instance
 
-
-# definition function
-def gen(response):
-
-    if response is not None:
-        instance = Badge(
-            description=response.get('description'),
-            image=response.get('image')
-        )
-        return instance
-
-
-def gen_list(response):
-
-    if response is not None:
-        if len(response) == 0:
+    @classmethod
+    def gen_list(cls, response: dict | list | None) -> list[Badge | None]:
+        if response is None:
             return []
-        else:
-            return [gen(v) for v in response]
+        return [cls.gen(v) for v in response]
