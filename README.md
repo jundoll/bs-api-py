@@ -12,11 +12,6 @@ $ pip install git+https://github.com/jundoll/bs-api-py.git
 coming soon?
 ```
 
-<!-- 
-import BSAPI.beatsaver as beatsaver
-import asyncio
--->
-
 #### scoresaber
 ```python
 import BSAPI.scoresaber as scoresaber
@@ -30,11 +25,6 @@ player_list = asyncio.run(scoresaber.get_players_v2())
 ```python
 coming soon?
 ```
-
-<!-- 
-import BSAPI.beatleader as beatleader
-import asyncio
--->
 
 #### accsaber
 ```python
@@ -50,12 +40,7 @@ player_list = asyncio.run(accsaber.get_players())
 https://api.beatsaver.com/docs/
 
 ### ScoreSaber API docs
-https://docs.scoresaber.com/
+https://scoresaber.com/api/docs/
 
 ### BeatLeader API docs
 https://api.beatleader.com/
-
-<!--
-### AccSaber github
-https://github.com/accsaber
--->
